@@ -20,7 +20,7 @@ import com.anmaoff.recycleview.vistas.MainActivity;
 public class Actualizar extends AppCompatActivity {
 
     EditText txtMClave, txtMCantidad, txtMPrecio, txtMName, txtMCategoria, txtMDescripcion, txtMResponsable;
-    Button btnActualizar;
+    Button btnActualizar, btnEliminar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +41,7 @@ public class Actualizar extends AppCompatActivity {
         txtMDescripcion = findViewById(R.id.txtDescripcion2);
         txtMResponsable = findViewById(R.id.txtResponsable2);
         btnActualizar = findViewById(R.id.btnActualizar);
+        btnEliminar = findViewById(R.id.btnEliminar);
 
         txtMClave.setText(getIntent().getStringExtra("Clave"));
         txtMCantidad.setText(getIntent().getStringExtra("Cantidad"));
@@ -52,6 +53,38 @@ public class Actualizar extends AppCompatActivity {
 
         txtMClave.setEnabled(false);
 
+        // ELIMINAR
+        btnEliminar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    Conexion conexion = new Conexion(Actualizar.this);
+                    producto producto = new producto();
+
+                    // Para eliminar solo se necesita la clave
+                    producto.setClave(Integer.parseInt(txtMClave.getText().toString().trim()));
+
+                    boolean eliminado = conexion.eliminar(producto);
+
+                    if (eliminado) {
+                        Toast.makeText(Actualizar.this, "Producto eliminado", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(Actualizar.this, "No se encontró el producto con clave " + producto.getClave(), Toast.LENGTH_SHORT).show();
+                    }
+
+                    Intent intent = new Intent(Actualizar.this, MainActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    startActivity(intent);
+                    finish();
+                } catch (NumberFormatException e) {
+                    Toast.makeText(Actualizar.this,
+                            "La clave está vacía o no es válida",
+                            Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        // ACTUALIZAR
         btnActualizar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

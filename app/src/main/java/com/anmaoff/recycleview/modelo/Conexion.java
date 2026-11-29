@@ -11,7 +11,7 @@ import androidx.annotation.Nullable;
 public class Conexion extends SQLiteOpenHelper {
 
     private Context context;
-    private static  final String BD = "Inventario.DB";
+    private static final String BD = "Inventario.DB";
     private static final int version = 1;
 
     public Conexion(@Nullable Context context) {
@@ -33,10 +33,9 @@ public class Conexion extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS registro");
         onCreate(db);
 
-
     }
 
-    public void agregar(producto producto){
+    public void agregar(producto producto) {
 
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -83,6 +82,14 @@ public class Conexion extends SQLiteOpenHelper {
 
         return cursor;
 
+    }
+
+    // CORREGIDO: antes estaba "Clave = ?" + producto.getClave() (SQL inválido)
+    public boolean eliminar(producto producto) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int resultado = db.delete("registro", "Clave = ?",
+                new String[]{String.valueOf(producto.getClave())});
+        return resultado > 0;
     }
 
 }
