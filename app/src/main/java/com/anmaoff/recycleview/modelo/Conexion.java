@@ -12,7 +12,7 @@ public class Conexion extends SQLiteOpenHelper {
 
     private Context context;
     private static final String BD = "Inventario.DB";
-    private static final int version = 1;
+    private static final int version = 2;
 
     public Conexion(@Nullable Context context) {
         super(context, BD, null, version);
@@ -25,17 +25,21 @@ public class Conexion extends SQLiteOpenHelper {
         String query = "CREATE TABLE registro (Clave INT PRIMARY KEY, Name TEXT, Cantidad INT, Precio DOUBLE, Categoria TEXT, Descripcion TEXT, Responsable TEXT)";
         db.execSQL(query);
 
+        db.execSQL("CREATE TABLE categorias (Clave INT PRIMARY KEY, Nombre TEXT)");
+
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
 
-        db.execSQL("DROP TABLE IF EXISTS registro");
-        onCreate(db);
+        // Versión 2: se agrega la tabla categorias sin borrar los productos
+        if (oldVersion < 2) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS categorias (Clave INT PRIMARY KEY, Nombre TEXT)");
+        }
 
     }
 
-    public void agregar(producto producto) {
+    public boolean agregar(producto producto) {
 
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -47,7 +51,7 @@ public class Conexion extends SQLiteOpenHelper {
         values.put("Descripcion", producto.getDescripcion());
         values.put("Responsable", producto.getResponsable());
 
-        db.insert("registro", null, values);
+        return db.insert("registro", null, values) != -1;
 
     }
 
@@ -89,6 +93,37 @@ public class Conexion extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         int resultado = db.delete("registro", "Clave = ?",
                 new String[]{String.valueOf(producto.getClave())});
+        return resultado > 0;
+    }
+
+    // ---------------- CATEGORIAS ----------------
+
+    public boolean agregarCategoria(MdlCategoria c) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("Clave", c.getClave());
+        values.put("Nombre", c.getNombre());
+        return db.insert("categorias", null, values) != -1;
+    }
+
+    public Cursor consultarCategorias() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM categorias", null);
+    }
+
+    public boolean actualizarCategoria(MdlCategoria c) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("Nombre", c.getNombre());
+        int resultado = db.update("categorias", values, "Clave = ?",
+                new String[]{String.valueOf(c.getClave())});
+        return resultado > 0;
+    }
+
+    public boolean eliminarCategoria(MdlCategoria c) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int resultado = db.delete("categorias", "Clave = ?",
+                new String[]{String.valueOf(c.getClave())});
         return resultado > 0;
     }
 
